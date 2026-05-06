@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elite Game & OS Installation — Addis Ababa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Noto+Sans+Ethiopic:wght@300;400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       CSS VARIABLES — Edit colors and sizes here globally
+    ============================================================ */
+    :root {
+      --neon-blue:    #00d4ff;
+      --neon-purple:  #a855f7;
+      --neon-pink:    #f0abfc;
+      --neon-green:   #39ff14;
+      --bg-dark:      #040810;
+      --bg-card:      rgba(255,255,255,0.04);
+      --bg-card-hover:rgba(255,255,255,0.08);
+      --border-glow:  rgba(0,212,255,0.25);
+      --text-primary: #e8f4ff;
+      --text-muted:   rgba(232,244,255,0.55);
+      --price-color:  #39ff14;
+      --font-display: 'Orbitron', monospace;
+      --font-body:    'Rajdhani', sans-serif;
+      --font-amharic: 'Noto Sans Ethiopic', sans-serif;
+      --glow-blue:    0 0 20px rgba(0,212,255,0.5), 0 0 60px rgba(0,212,255,0.2);
+      --glow-purple:  0 0 20px rgba(168,85,247,0.5), 0 0 60px rgba(168,85,247,0.2);
+      --radius:       12px;
+      --transition:   0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: none; /* hide default cursor */
+    }
+
+    /* ============================================================
+       CUSTOM CURSOR
+    ============================================================ */
+    #cursor-outer {
+      position: fixed;
+      width: 36px;
+      height: 36px;
+      border: 2px solid var(--neon-blue);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, border-color 0.2s, background 0.2s;
+      box-shadow: var(--glow-blue);
+    }
+    #cursor-dot {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      background: var(--neon-blue);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99999;
+      transform: translate(-50%, -50%);
+      box-shadow: var(--glow-blue);
+    }
+    body.cursor-hover #cursor-outer {
+      width: 52px;
+      height: 52px;
+      border-color: var(--neon-purple);
+      background: rgba(168,85,247,0.1);
+      box-shadow: var(--glow-purple);
+    }
+
+    /* ============================================================
+       ANIMATED BACKGROUND CANVAS
+    ============================================================ */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Cyberpunk grid overlay */
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse at center, transparent 40%, black 100%);
+    }
+
+    /* ============================================================
+       LAYOUT WRAPPER
+    ============================================================ */
+    #app { position: relative; z-index: 2; }
+
+    /* ============================================================
+       NAVIGATION
+    ============================================================ */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 48px;
+      background: rgba(4,8,16,0.7);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-glow);
+      transition: var(--transition);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--neon-blue);
+      text-shadow: var(--glow-blue);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--neon-purple); }
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color var(--transition);
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0; right: 100%;
+      height: 2px;
+      background: var(--neon-blue);
+      box-shadow: var(--glow-blue);
+      transition: right var(--transition);
+    }
+    .nav-links a:hover { color: var(--neon-blue); }
+    .nav-links a:hover::after { right: 0; }
+
+    .nav-cta {
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--bg-dark);
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+      border: none;
+      padding: 10px 22px;
+      border-radius: 6px;
+      cursor: none;
+      text-decoration: none;
+      box-shadow: var(--glow-blue);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .nav-cta:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: var(--glow-purple);
+    }
+
+    /* ============================================================
+       HERO SECTION
+    ============================================================ */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 140px 24px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Big decorative ring behind hero text */
+    .hero-ring {
+      position: absolute;
+      width: 700px; height: 700px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,212,255,0.12);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation: ringPulse 4s ease-in-out infinite;
+    }
+    .hero-ring:nth-child(2) {
+      width: 500px; height: 500px;
+      border-color: rgba(168,85,247,0.15);
+      animation-delay: -1.3s;
+    }
+    .hero-ring:nth-child(3) {
+      width: 300px; height: 300px;
+      border-color: rgba(0,212,255,0.2);
+      animation-delay: -2.6s;
+    }
+    @keyframes ringPulse {
+      0%, 100% { opacity: 0.4; transform: translate(-50%,-50%) scale(1); }
+      50%       { opacity: 1;   transform: translate(-50%,-50%) scale(1.04); }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--neon-green);
+      border: 1px solid rgba(57,255,20,0.3);
+      padding: 6px 18px;
+      border-radius: 100px;
+      margin-bottom: 28px;
+      background: rgba(57,255,20,0.06);
+      animation: fadeInDown 0.8s ease both;
+    }
+    .hero-badge .dot {
+      width: 7px; height: 7px;
+      background: var(--neon-green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--neon-green);
+      animation: blink 1.2s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 7vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      margin-bottom: 12px;
+      animation: fadeInUp 0.8s ease 0.15s both;
+    }
+    .hero-title .line1 { display: block; color: var(--text-primary); }
+    .hero-title .line2 {
+      display: block;
+      background: linear-gradient(135deg, var(--neon-blue) 0%, var(--neon-purple) 50%, var(--neon-pink) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 30px rgba(0,212,255,0.4));
+    }
+
+    .hero-amharic {
+      font-family: var(--font-amharic);
+      font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+      font-weight: 600;
+      color: var(--neon-blue);
+      text-shadow: var(--glow-blue);
+      margin: 24px auto 8px;
+      max-width: 720px;
+      animation: fadeInUp 0.8s ease 0.3s both;
+      line-height: 1.5;
+    }
+    .hero-sub {
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      max-width: 560px;
+      margin: 0 auto 44px;
+      animation: fadeInUp 0.8s ease 0.45s both;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeInUp 0.8s ease 0.6s both;
+    }
+
+    /* Primary CTA */
+    .btn-primary {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--bg-dark);
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+      border: none;
+      padding: 18px 40px;
+      border-radius: 8px;
+      cursor: none;
+      text-decoration: none;
+      overflow: hidden;
+      box-shadow: 0 0 30px rgba(0,212,255,0.4), 0 0 80px rgba(0,212,255,0.15);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .btn-primary:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 0 50px rgba(168,85,247,0.5), 0 0 100px rgba(168,85,247,0.2); }
+    .btn-primary:hover::before { opacity: 1; }
+    .btn-primary .btn-icon { font-size: 1.2rem; }
+
+    /* Secondary CTA */
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-glow);
+      padding: 18px 32px;
+      border-radius: 8px;
+      cursor: none;
+      text-decoration: none;
+      backdrop-filter: blur(12px);
+      transition: all var(--transition);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--neon-blue);
+      color: var(--neon-blue);
+      box-shadow: var(--glow-blue);
+      transform: translateY(-3px);
+    }
+
+    /* Stats row */
+    .hero-stats {
+      display: flex;
+      gap: 48px;
+      justify-content: center;
+      margin-top: 72px;
+      flex-wrap: wrap;
+      animation: fadeInUp 0.8s ease 0.75s both;
+    }
+    .stat-item { text-align: center; }
+    .stat-number {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--neon-blue);
+      text-shadow: var(--glow-blue);
+      display: block;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       SECTION SHARED STYLES
+    ============================================================ */
+    section { padding: 100px 48px; }
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--neon-purple);
+      margin-bottom: 16px;
+    }
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--neon-purple);
+      box-shadow: 0 0 8px var(--neon-purple);
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 900;
+      margin-bottom: 12px;
+      line-height: 1.1;
+    }
+    .section-title .accent {
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      max-width: 540px;
+      margin-bottom: 56px;
+    }
+
+    /* ============================================================
+       SERVICES OVERVIEW SECTION
+    ============================================================ */
+    #services {
+      background: linear-gradient(180deg, transparent, rgba(0,212,255,0.03), transparent);
+    }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .service-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 40px 36px;
+      backdrop-filter: blur(20px);
+      overflow: hidden;
+      cursor: none;
+      transition: all var(--transition);
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(0,212,255,0.08) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .service-card:hover { transform: translateY(-6px); border-color: var(--neon-blue); box-shadow: var(--glow-blue), inset 0 0 40px rgba(0,212,255,0.05); }
+    .service-card:hover::before { opacity: 1; }
+    .service-card.purple:hover { border-color: var(--neon-purple); box-shadow: var(--glow-purple), inset 0 0 40px rgba(168,85,247,0.05); }
+    .service-card.purple::before { background: linear-gradient(135deg, rgba(168,85,247,0.08) 0%, transparent 60%); }
+
+    .service-icon {
+      font-size: 3rem;
+      margin-bottom: 20px;
+      display: block;
+      filter: drop-shadow(0 0 16px rgba(0,212,255,0.6));
+    }
+    .service-card.purple .service-icon { filter: drop-shadow(0 0 16px rgba(168,85,247,0.6)); }
+
+    .service-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+    }
+    .service-card p { color: var(--text-muted); font-size: 0.98rem; margin-bottom: 24px; }
+    .service-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--neon-blue);
+    }
+    .service-card.purple .service-link { color: var(--neon-purple); }
+    .service-link .arrow { transition: transform var(--transition); }
+    .service-card:hover .arrow { transform: translateX(6px); }
+
+    /* Corner accent */
+    .service-card .corner {
+      position: absolute;
+      top: 0; right: 0;
+      width: 80px; height: 80px;
+      background: linear-gradient(225deg, rgba(0,212,255,0.12) 0%, transparent 70%);
+      border-radius: 0 16px 0 0;
+    }
+    .service-card.purple .corner { background: linear-gradient(225deg, rgba(168,85,247,0.12) 0%, transparent 70%); }
+
+    /* ============================================================
+       PRICE TAG COMPONENT
+    ============================================================ */
+    .price-tag {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--price-color);
+      text-shadow: 0 0 12px rgba(57,255,20,0.6);
+      background: rgba(57,255,20,0.08);
+      border: 1px solid rgba(57,255,20,0.25);
+      padding: 4px 12px;
+      border-radius: 100px;
+    }
+
+    /* ============================================================
+       GAMES SECTION
+    ============================================================ */
+    #games { background: radial-gradient(ellipse 80% 50% at 50% 100%, rgba(0,212,255,0.05), transparent); }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    .game-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius);
+      padding: 28px 22px 22px;
+      backdrop-filter: blur(16px);
+      overflow: hidden;
+      transition: all var(--transition);
+      cursor: none;
+    }
+    .game-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+      transform: scaleX(0);
+      transition: transform var(--transition);
+    }
+    .game-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(0,212,255,0.4);
+      background: var(--bg-card-hover);
+      box-shadow: 0 8px 40px rgba(0,212,255,0.15);
+    }
+    .game-card:hover::after { transform: scaleX(1); }
+
+    .game-emoji {
+      font-size: 2.4rem;
+      margin-bottom: 12px;
+      display: block;
+      transition: transform var(--transition);
+    }
+    .game-card:hover .game-emoji { transform: scale(1.15) rotate(-5deg); }
+
+    .game-title {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+    .game-genre {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       OS SECTION
+    ============================================================ */
+    #os { background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(168,85,247,0.06), transparent); }
+
+    .os-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+    }
+    .os-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid rgba(168,85,247,0.2);
+      border-radius: var(--radius);
+      padding: 28px 22px 22px;
+      backdrop-filter: blur(16px);
+      overflow: hidden;
+      transition: all var(--transition);
+      cursor: none;
+    }
+    .os-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink));
+      transform: scaleX(0);
+      transition: transform var(--transition);
+    }
+    .os-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(168,85,247,0.5);
+      background: var(--bg-card-hover);
+      box-shadow: 0 8px 40px rgba(168,85,247,0.15);
+    }
+    .os-card:hover::before { transform: scaleX(1); }
+
+    .os-emoji {
+      font-size: 2.4rem;
+      margin-bottom: 12px;
+      display: block;
+      transition: transform var(--transition);
+    }
+    .os-card:hover .os-emoji { transform: scale(1.15) rotate(5deg); }
+
+    .os-name {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+    .os-type {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--neon-purple);
+      margin-bottom: 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       CONTACT / CALL NOW SECTION
+    ============================================================ */
+    #contact {
+      text-align: center;
+      padding: 100px 48px 120px;
+      position: relative;
+      overflow: hidden;
+    }
+    #contact::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .contact-box {
+      position: relative;
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 60px 48px;
+      backdrop-filter: blur(24px);
+      box-shadow: 0 0 80px rgba(0,212,255,0.08);
+    }
+    .contact-box h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 3.5vw, 2.4rem);
+      font-weight: 900;
+      margin-bottom: 16px;
+    }
+    .contact-box p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      margin-bottom: 36px;
+    }
+
+    .contact-methods {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 32px;
+    }
+    .contact-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: rgba(0,212,255,0.06);
+      border: 1px solid var(--border-glow);
+      padding: 12px 24px;
+      border-radius: 100px;
+      text-decoration: none;
+      transition: all var(--transition);
+      cursor: none;
+    }
+    .contact-chip:hover {
+      background: rgba(0,212,255,0.12);
+      border-color: var(--neon-blue);
+      color: var(--neon-blue);
+      box-shadow: var(--glow-blue);
+      transform: translateY(-2px);
+    }
+    .contact-chip .chip-icon { font-size: 1.2rem; }
+
+    .location-note {
+      font-family: var(--font-amharic);
+      font-size: 0.95rem;
+      color: var(--neon-blue);
+      opacity: 0.8;
+    }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      border-top: 1px solid var(--border-glow);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+    }
+    footer span { color: var(--neon-blue); }
+
+    /* ============================================================
+       SCROLL REVEAL UTILITY
+    ============================================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================================
+       KEYFRAMES
+    ============================================================ */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 768px) {
+      nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+      section { padding: 80px 20px; }
+      #hero { padding: 120px 20px 60px; }
+      .hero-stats { gap: 24px; }
+      .contact-box { padding: 40px 24px; }
+      .games-grid, .os-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       CUSTOM CURSOR ELEMENTS
+  ========================================================= -->
+  <div id="cursor-outer"></div>
+  <div id="cursor-dot"></div>
+
+  <!-- =========================================================
+       ANIMATED BACKGROUND CANVAS
+  ========================================================= -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="grid-overlay"></div>
+
+  <!-- =========================================================
+       MAIN APP
+  ========================================================= -->
+  <div id="app">
+
+    <!-- ── NAVIGATION ─────────────────────────────────────── -->
+    <nav>
+      <a class="nav-logo" href="#hero">ELITE<span>.</span>INSTALL</a>
+      <ul class="nav-links">
+        <li><a href="#services">Services</a></li>
+        <li><a href="#games">Games</a></li>
+        <li><a href="#os">OS</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <a href="#contact" class="nav-cta">📞 Call Now</a>
+    </nav>
+
+    <!-- ── HERO SECTION ───────────────────────────────────── -->
+    <section id="hero">
+      <!-- Decorative pulsing rings -->
+      <div class="hero-ring"></div>
+      <div class="hero-ring"></div>
+      <div class="hero-ring"></div>
+
+      <!-- Live badge -->
+      <div class="hero-badge">
+        <span class="dot"></span>
+        Now Serving Addis Ababa
+      </div>
+
+      <!-- Main headline -->
+      <h1 class="hero-title">
+        <span class="line1">Elite Game &</span>
+        <span class="line2">OS Installation</span>
+      </h1>
+
+      <!-- ✏️ EDIT: Amharic trust phrase below -->
+      <p class="hero-amharic">
+        "አዲስ አበባ ውስጥ ባሉበት ቦታ ቤት ለቤት መጥተን እንሰራለን"
+      </p>
+
+      <!-- ✏️ EDIT: English subtitle below -->
+      <p class="hero-sub">
+        We come directly to your home anywhere in Addis Ababa —
+        no travel required. Just call, and we'll handle the rest.
+      </p>
+
+      <!-- CTA Buttons -->
+      <div class="hero-cta-group">
+        <a href="#contact" class="btn-primary">
+          <span class="btn-icon">📞</span>
+          Call / Contact Now
+        </a>
+        <a href="#services" class="btn-secondary">
+          <span>Explore Services</span>
+          <span>↓</span>
+        </a>
+      </div>
+
+      <!-- Stats row -->
+      <div class="hero-stats">
+        <!-- ✏️ EDIT: Update these numbers as your business grows -->
+        <div class="stat-item">
+          <span class="stat-number">500+</span>
+          <span class="stat-label">Games Installed</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">100%</span>
+          <span class="stat-label">Door-to-Door</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">500 ETB</span>
+          <span class="stat-label">Per Service</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">24/7</span>
+          <span class="stat-label">Available</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SERVICES OVERVIEW ──────────────────────────────── -->
+    <section id="services">
+      <div class="section-label">What We Do</div>
+      <h2 class="section-title">Pick Your <span class="accent">Service</span></h2>
+      <p class="section-desc">
+        Professional, fast, and reliable installation — we bring the tech to your doorstep.
+      </p>
+
+      <div class="services-grid">
+        <!-- Games Card -->
+        <a href="#games" class="service-card">
+          <div class="corner"></div>
+          <span class="service-icon">🎮</span>
+          <h3>Game Installation</h3>
+          <p>Full game setup on your PC or console — all genres, any size, installed perfectly and ready to play.</p>
+          <div class="service-link">Browse Games <span class="arrow">→</span></div>
+        </a>
+
+        <!-- OS Card -->
+        <a href="#os" class="service-card purple">
+          <div class="corner"></div>
+          <span class="service-icon">💻</span>
+          <h3>OS Installation</h3>
+          <p>Windows, Kali Linux, Parrot OS, Ubuntu and more — clean installs with drivers fully configured.</p>
+          <div class="service-link">Browse OS Options <span class="arrow">→</span></div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ── GAMES ROSTER ───────────────────────────────────── -->
+    <section id="games">
+      <div class="section-label">Game Library</div>
+      <h2 class="section-title">Games We <span class="accent">Install</span></h2>
+      <p class="section-desc">
+        Don't see your game? Just ask — if it exists, we can install it.
+      </p>
+
+      <!-- Games grid is rendered by JavaScript below -->
+      <div class="games-grid" id="games-grid"></div>
+    </section>
+
+    <!-- ── OS ROSTER ──────────────────────────────────────── -->
+    <section id="os">
+      <div class="section-label">OS Library</div>
+      <h2 class="section-title">Operating Systems <span class="accent">We Install</span></h2>
+      <p class="section-desc">
+        From everyday Windows to hacker-grade Linux distros — clean, configured, and ready to use.
+      </p>
+
+      <!-- OS grid is rendered by JavaScript below -->
+      <div class="os-grid" id="os-grid"></div>
+    </section>
+
+    <!-- ── CONTACT SECTION ───────────────────────────────── -->
+    <section id="contact">
+      <div class="contact-box">
+        <div class="section-label" style="justify-content:center; margin-bottom:20px;">Get In Touch</div>
+        <h2>Ready? <span style="color:var(--neon-blue)">We Come To You.</span></h2>
+        <!-- ✏️ EDIT: Update the paragraph below -->
+        <p>
+          No need to leave your home. Call or message us and we'll come to
+          your location anywhere in Addis Ababa, usually within the same day.
+        </p>
+
+        <div class="contact-methods">
+          <!-- ✏️ EDIT: Replace 0912345678 with your real phone number -->
+          <a href="tel:+251912345678" class="contact-chip">
+            <span class="chip-icon">📞</span> +251 912 345 678
+          </a>
+          <!-- ✏️ EDIT: Replace the Telegram link with your username -->
+          <a href="https://t.me/YourTelegramUsername" target="_blank" class="contact-chip">
+            <span class="chip-icon">✈️</span> Telegram
+          </a>
+          <!-- ✏️ EDIT: Replace the WhatsApp number -->
+          <a href="https://wa.me/251912345678" target="_blank" class="contact-chip">
+            <span class="chip-icon">💬</span> WhatsApp
+          </a>
+        </div>
+
+        <p class="location-note">📍 አዲስ አበባ — ቤት ለቤት አገልግሎት</p>
+      </div>
+    </section>
+
+    <!-- ── FOOTER ─────────────────────────────────────────── -->
+    <footer>
+      © 2025 <span>Elite Game & OS Installation</span> · Addis Ababa, Ethiopia · All Rights Reserved
+    </footer>
+
+  </div><!-- end #app -->
+
+
+  <script>
+    /* ============================================================
+       ★  DATA — EDIT THIS SECTION TO UPDATE SERVICES & PRICES  ★
+       
+       HOW TO ADD A NEW GAME:
+         { name: "Game Name", genre: "Genre", emoji: "🎮" }
+       
+       HOW TO CHANGE A PRICE:
+         Change PRICE_PER_GAME or PRICE_PER_OS below.
+    ============================================================ */
+
+    // ── PRICING (edit these to update all price tags instantly) ──
+    const PRICE_PER_GAME = "500 ETB";   // ✏️ EDIT price per game
+    const PRICE_PER_OS   = "500 ETB";   // ✏️ EDIT price per OS
+
+    // ── GAMES LIST ────────────────────────────────────────────────
+    // ✏️ ADD, REMOVE, or EDIT games here
+    const GAMES = [
+      { name: "GTA V",                   genre: "Open World",         emoji: "🏙️" },
+      { name: "GTA VI",                  genre: "Open World",         emoji: "🌴" },
+      { name: "FIFA 25",                 genre: "Sports",             emoji: "⚽" },
+      { name: "eFootball 2025",          genre: "Sports",             emoji: "🏆" },
+      { name: "Call of Duty: MW3",       genre: "FPS Shooter",        emoji: "🔫" },
+      { name: "Cyberpunk 2077",          genre: "RPG",                emoji: "🤖" },
+      { name: "Red Dead Redemption 2",   genre: "Adventure",          emoji: "🤠" },
+      { name: "Elden Ring",              genre: "Action RPG",         emoji: "⚔️" },
+      { name: "God of War: Ragnarök",    genre: "Action Adventure",   emoji: "🪓" },
+      { name: "Spider-Man 2",            genre: "Action Adventure",   emoji: "🕷️" },
+      { name: "Fortnite",                genre: "Battle Royale",      emoji: "🌀" },
+      { name: "Minecraft",               genre: "Sandbox",            emoji: "⛏️" },
+      { name: "The Witcher 3",           genre: "RPG",                emoji: "🐺" },
+      { name: "Assassin's Creed Mirage", genre: "Stealth Action",     emoji: "🗡️" },
+      { name: "FC 24",                   genre: "Sports",             emoji: "⚽" },
+      { name: "Need for Speed Heat",     genre: "Racing",             emoji: "🏎️" },
+      { name: "Mortal Kombat 1",         genre: "Fighting",           emoji: "🥊" },
+      { name: "Hogwarts Legacy",         genre: "RPG",                emoji: "🧙" },
+      { name: "Starfield",               genre: "Sci-Fi RPG",         emoji: "🚀" },
+      { name: "Alan Wake 2",             genre: "Horror",             emoji: "🔦" },
+    ];
+
+    // ── OS LIST ───────────────────────────────────────────────────
+    // ✏️ ADD, REMOVE, or EDIT operating systems here
+    const OPERATING_SYSTEMS = [
+      { name: "Windows 11",        type: "Windows",  emoji: "🪟" },
+      { name: "Windows 10",        type: "Windows",  emoji: "🪟" },
+      { name: "Windows 7",         type: "Windows",  emoji: "🖥️" },
+      { name: "Kali Linux",        type: "Linux",    emoji: "🐉" },
+      { name: "Parrot OS",         type: "Linux",    emoji: "🦜" },
+      { name: "Ubuntu 24.04",      type: "Linux",    emoji: "🐧" },
+      { name: "Fedora 40",         type: "Linux",    emoji: "🎩" },
+      { name: "Debian 12",         type: "Linux",    emoji: "🌀" },
+      { name: "Linux Mint",        type: "Linux",    emoji: "🍃" },
+      { name: "Arch Linux",        type: "Linux",    emoji: "🏹" },
+      { name: "Pop!_OS",           type: "Linux",    emoji: "🚀" },
+      { name: "BlackArch",         type: "Linux",    emoji: "🕶️" },
+    ];
+
+
+    /* ============================================================
+       RENDER GAMES GRID
+    ============================================================ */
+    function renderGames() {
+      const grid = document.getElementById('games-grid');
+      grid.innerHTML = GAMES.map(game => `
+        <div class="game-card reveal">
+          <span class="game-emoji">${game.emoji}</span>
+          <div class="game-title">${game.name}</div>
+          <div class="game-genre">${game.genre}</div>
+          <div class="price-tag">${PRICE_PER_GAME}</div>
+        </div>
+      `).join('');
+    }
+
+    /* ============================================================
+       RENDER OS GRID
+    ============================================================ */
+    function renderOS() {
+      const grid = document.getElementById('os-grid');
+      grid.innerHTML = OPERATING_SYSTEMS.map(os => `
+        <div class="os-card reveal">
+          <span class="os-emoji">${os.emoji}</span>
+          <div class="os-name">${os.name}</div>
+          <div class="os-type">${os.type}</div>
+          <div class="price-tag">${PRICE_PER_OS}</div>
+        </div>
+      `).join('');
+    }
+
+    /* ============================================================
+       CUSTOM CURSOR LOGIC
+    ============================================================ */
+    const cursorOuter = document.getElementById('cursor-outer');
+    const cursorDot   = document.getElementById('cursor-dot');
+
+    let mouseX = 0, mouseY = 0;
+    let outerX = 0, outerY = 0;
+
+    document.addEventListener('mousemove', e => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      // Dot follows instantly
+      cursorDot.style.left = mouseX + 'px';
+      cursorDot.style.top  = mouseY + 'px';
+    });
+
+    // Outer ring follows with smooth lag
+    function animateCursor() {
+      outerX += (mouseX - outerX) * 0.14;
+      outerY += (mouseY - outerY) * 0.14;
+      cursorOuter.style.left = outerX + 'px';
+      cursorOuter.style.top  = outerY + 'px';
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    // Expand cursor on interactive elements
+    const hoverTargets = document.querySelectorAll('a, button, .service-card, .game-card, .os-card, .contact-chip');
+    hoverTargets.forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+    });
+
+
+    /* ============================================================
+       ANIMATED CANVAS BACKGROUND — Floating neon orbs / particles
+    ============================================================ */
+    function initCanvas() {
+      const canvas = document.getElementById('bg-canvas');
+      const ctx    = canvas.getContext('2d');
+
+      function resize() {
+        canvas.width  = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      // Particle config
+      const PARTICLE_COUNT = 60;
+      const particles = [];
+
+      function randomBetween(a, b) { return a + Math.random() * (b - a); }
+
+      const colors = ['#00d4ff', '#a855f7', '#f0abfc', '#39ff14'];
+
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        particles.push({
+          x:    randomBetween(0, window.innerWidth),
+          y:    randomBetween(0, window.innerHeight),
+          r:    randomBetween(1, 3.5),
+          dx:   randomBetween(-0.3, 0.3),
+          dy:   randomBetween(-0.3, 0.3),
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: randomBetween(0.2, 0.7),
+        });
+      }
+
+      // Large glowing orbs in the background
+      const orbs = [
+        { x: 0.15, y: 0.2,  r: 240, color: 'rgba(0,212,255,0.06)',   dx: 0.15, dy: 0.08 },
+        { x: 0.85, y: 0.7,  r: 300, color: 'rgba(168,85,247,0.06)',  dx: -0.1, dy: 0.12 },
+        { x: 0.5,  y: 0.9,  r: 200, color: 'rgba(0,212,255,0.04)',   dx: 0.08, dy: -0.1 },
+      ];
+      // Store actual pixel positions
+      orbs.forEach(o => { o.px = o.x * window.innerWidth; o.py = o.y * window.innerHeight; });
+
+      function drawFrame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Draw orbs
+        orbs.forEach(o => {
+          o.px += o.dx;
+          o.py += o.dy;
+          // Bounce
+          if (o.px < 0 || o.px > canvas.width)  o.dx *= -1;
+          if (o.py < 0 || o.py > canvas.height) o.dy *= -1;
+
+          const grad = ctx.createRadialGradient(o.px, o.py, 0, o.px, o.py, o.r);
+          grad.addColorStop(0, o.color);
+          grad.addColorStop(1, 'transparent');
+          ctx.beginPath();
+          ctx.arc(o.px, o.py, o.r, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+        });
+
+        // Draw particles
+        particles.forEach(p => {
+          p.x += p.dx;
+          p.y += p.dy;
+          if (p.x < 0) p.x = canvas.width;
+          if (p.x > canvas.width) p.x = 0;
+          if (p.y < 0) p.y = canvas.height;
+          if (p.y > canvas.height) p.y = 0;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.alpha;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        });
+
+        requestAnimationFrame(drawFrame);
+      }
+      drawFrame();
+    }
+
+
+    /* ============================================================
+       SCROLL REVEAL (Intersection Observer)
+    ============================================================ */
+    function initScrollReveal() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry, i) => {
+          if (entry.isIntersecting) {
+            // Stagger cards with delay
+            const delay = (entry.target.dataset.delay || 0);
+            setTimeout(() => {
+              entry.target.classList.add('visible');
+            }, delay);
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+
+      // Observe all .reveal elements and stagger within each grid
+      document.querySelectorAll('.games-grid .reveal, .os-grid .reveal').forEach((el, i) => {
+        el.dataset.delay = (i % 5) * 70; // stagger 70ms per card within each row of 5
+        observer.observe(el);
+      });
+
+      document.querySelectorAll('.service-card, .contact-box').forEach(el => {
+        el.classList.add('reveal');
+        observer.observe(el);
+      });
+    }
+
+
+    /* ============================================================
+       INIT — Run everything on DOM ready
+    ============================================================ */
+    document.addEventListener('DOMContentLoaded', () => {
+      renderGames();
+      renderOS();
+      initCanvas();
+      // Small delay to let grid render before observing
+      setTimeout(initScrollReveal, 50);
+    });
+
+    /* ============================================================
+       RE-ATTACH CURSOR HOVER after dynamic content loads
+    ============================================================ */
+    document.addEventListener('DOMContentLoaded', () => {
+      document.body.addEventListener('mouseover', (e) => {
+        if (e.target.closest('a, button, .game-card, .os-card, .service-card, .contact-chip')) {
+          document.body.classList.add('cursor-hover');
+        }
+      });
+      document.body.addEventListener('mouseout', (e) => {
+        if (e.target.closest('a, button, .game-card, .os-card, .service-card, .contact-chip')) {
+          document.body.classList.remove('cursor-hover');
+        }
+      });
+    });
+
+  </script>
+</body>
+</html>
